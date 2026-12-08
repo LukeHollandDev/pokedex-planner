@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DexPlan — Pokédex completion planner</title>
+<meta name="description" content="Track your Pokédex completion across every Pokémon game, find out where to catch what, and plan the perfect box layout.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23ee5350'/><path d='M2 50a48 48 0 0 0 96 0' fill='%23333'/><circle cx='50' cy='50' r='16' fill='%23333'/><circle cx='50' cy='50' r='10' fill='white'/></svg>">
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <svg viewBox="0 0 100 100" width="28" height="28"><circle cx="50" cy="50" r="48" fill="#ee5350"/><path d="M2 50a48 48 0 0 0 96 0" fill="#2a2d34"/><circle cx="50" cy="50" r="16" fill="#2a2d34"/><circle cx="50" cy="50" r="10" fill="#fff"/></svg>
+      <span>Dex<strong>Plan</strong></span>
+    </div>
+    <nav class="tabs">
+      <button id="tab-tracker" class="tab active">Tracker</button>
+      <button id="tab-planner" class="tab">Box Planner</button>
+    </nav>
+    <div class="header-actions">
+      <button id="btn-export" class="ghost" title="Export your progress as JSON">Export</button>
+      <button id="btn-import" class="ghost" title="Import progress JSON">Import</button>
+      <input type="file" id="import-file" accept=".json" hidden>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ TRACKER ============ -->
+  <section id="view-tracker">
+    <div class="controls">
+      <div class="control-group">
+        <label>Game</label>
+        <select id="sel-game"></select>
+      </div>
+      <div class="control-group">
+        <label>Pokédex</label>
+        <select id="sel-dex"></select>
+      </div>
+      <div class="control-group grow">
+        <label>Search</label>
+        <input id="inp-search" type="search" placeholder="Name or number…">
+      </div>
+      <div class="control-group checks">
+        <label class="chk"><input type="checkbox" id="chk-missing"> Missing only</label>
+        <label class="chk"><input type="checkbox" id="chk-obtainable"> Obtainable in game</label>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-text" id="progress-text"></div>
+    </div>
+
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <!-- ============ BOX PLANNER ============ -->
+  <section id="view-planner" hidden>
+    <div class="controls">
+      <div class="control-group">
+        <label>Fill with</label>
+        <select id="plan-source">
+          <option value="caught">My caught Pokémon</option>
+          <option value="target">Full target Pokédex</option>
+        </select>
+      </div>
+      <div class="control-group" id="plan-dex-group" hidden>
+        <label>Target Pokédex</label>
+        <select id="plan-dex"></select>
+      </div>
+      <div class="control-group">
+        <label>Sort by</label>
+        <select id="plan-sort">
+          <option value="national">National number</option>
+          <option value="family">Evolution family</option>
+          <option value="type">Type</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label>Box size</label>
+        <select id="plan-size">
+          <option value="30">30 (Gen 6+)</option>
+          <option value="24">24 (Gen 3–5)</option>
+          <option value="20">20</option>
+        </select>
+      </div>
+      <div class="control-group checks">
+        <label class="chk"><input type="checkbox" id="plan-print-check" checked> Slot numbers</label>
+      </div>
+      <div class="control-group actions">
+        <button id="btn-csv" class="ghost">Export CSV</button>
+        <button id="btn-print" class="ghost">Print</button>
+      </div>
+    </div>
+    <div class="planner-legend" id="planner-legend"></div>
+    <div id="boxes" class="boxes"></div>
+  </section>
+</main>
+
+<!-- ============ DETAIL MODAL ============ -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-backdrop"></div>
+  <div class="modal-card">
+    <button class="modal-close" id="modal-close">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<footer>
+  <p>Data: <a href="https://github.com/cristobalmitchell/pokedex">cristobalmitchell/pokedex</a> ·
+     <a href="https://pokeapi.co">PokéAPI</a> · location guide scraped from
+     <a href="https://www.serebii.net">Serebii</a>. Pokémon is © Nintendo/Game Freak.
+     Fan project — not affiliated.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Files and directories to ignore
+.DS_Store
+data/raw/
+data/scrape.log
+node_modules/
+__pycache__/
+*.pyc
