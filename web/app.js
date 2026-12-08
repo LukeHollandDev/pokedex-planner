@@ -222,7 +222,8 @@ async function openDetail(nat) {
 
   const caught = state.caught.has(nat);
   const slug = state.gen9?.slugs?.[nat];
-  const serebii = slug ? `https://www.serebii.net/pokedex-sv/${slug}/` : `https://www.serebii.net/pokemon/${s.name.toLowerCase().replace(/[^a-z0-9]+/g, '')}/`;
+  const site = state.gen9?.sites?.[nat] || 'sv';
+  const serebii = slug ? `https://www.serebii.net/pokedex-${site}/${slug}/` : `https://www.serebii.net/pokemon/${s.name.toLowerCase().replace(/[^a-z0-9]+/g, '')}/`;
   const bulbapedia = `https://bulbapedia.bulbagarden.net/wiki/${encodeURIComponent(s.name.replace(/ /g, '_'))}_(Pok%C3%A9mon)`;
 
   $('#modal-body').innerHTML = `

@@ -26,7 +26,7 @@ LIST_PAGES = {
 }
 
 ROW_RE = re.compile(
-    r'#(\d{3}).*?/pokedex-s(?:v|wsh)/([a-z0-9-]+)/.*?'
+    r'#(\d{3}).*?/pokedex-(s(?:v|wsh))/([a-z0-9-]+)/.*?'
     r'<img src="[^"]*/(?:small/|icon/)?(\d{3})(?:-([a-z0-9]+))?\.png',
     re.S)
 
@@ -47,8 +47,8 @@ REGIONS = ('Paldea', 'Kitakami', 'Blueberry', 'Lumiose', 'Hyperspace')
 def parse_listing(html):
     out = []
     for m in ROW_RE.finditer(html):
-        dex_num, slug, national, suffix = m.groups()
-        out.append((int(dex_num), slug, int(national), suffix))
+        dex_num, site, slug, national, suffix = m.groups()
+        out.append((int(dex_num), site, slug, int(national), suffix))
     return out
 
 
@@ -195,24 +195,29 @@ def parse_locations_page(html):
 
 
 def main():
-    slugs = {}
+    slugs = {}    # national -> slug
+    sites = {}    # national -> 'sv' | 'swsh'
     dex_members = {name: [] for name in LIST_PAGES}
     for name, url in LIST_PAGES.items():
         html = fetch(url, cache_key=f'list_{name}.html', delay=1.0)
         rows = parse_listing(html)
-        for dex_num, slug, national, suffix in rows:
+        for dex_num, site, slug, national, suffix in rows:
             dex_members[name].append(national)
-            if str(national) not in slugs:
-                slugs[str(national)] = slug
+            nat = str(national)
+            if nat not in slugs or (site == 'sv' and sites.get(nat) != 'sv'):
+                slugs[nat] = slug
+                sites[nat] = site
         print(f'{name}: {len(rows)} entries')
 
     locations = {}
-    todos = sorted(set(slugs.values()))
-    print(f'scraping {len(todos)} species pages...')
-    for i, slug in enumerate(todos):
-        url = f'https://www.serebii.net/pokedex-sv/{slug}/'
+    todo = {}
+    for nat, slug in slugs.items():
+        todo.setdefault((sites.get(nat, 'sv'), slug), nat)
+    print(f'scraping {len(todo)} species pages...')
+    for i, ((site, slug), nat) in enumerate(sorted(todo.items(), key=lambda x: x[1])):
+        url = f'https://www.serebii.net/pokedex-{site}/{slug}/'
         try:
-            html = fetch(url, cache_key=f'sv_{slug}.html', delay=0.7)
+            html = fetch(url, cache_key=f'{site}_{slug}.html', delay=0.7)
         except Exception as e:
             print(f'  FAIL {slug}: {e}')
             continue
@@ -220,14 +225,13 @@ def main():
         if locs is None:
             print(f'  no locations section: {slug}')
             continue
-        for nat, s in slugs.items():
-            if s == slug:
-                locations[nat] = locs
+        locations[nat] = locs
         if (i + 1) % 100 == 0:
-            print(f'  {i + 1}/{len(todos)}')
+            print(f'  {i + 1}/{len(todo)}')
 
     out = {
         'slugs': slugs,
+        'sites': sites,
         'dex_members': {k: sorted(set(str(x) for x in v)) for k, v in dex_members.items()},
         'locations': locations,
     }
